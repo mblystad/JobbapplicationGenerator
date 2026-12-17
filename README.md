@@ -1,73 +1,53 @@
 # Job Application Generator
 
-This project is a Python-based tool for generating tailored job applications. It combines web scraping, AI-generated content, and a graphical user interface to help users create high-quality job applications quickly and efficiently. It automates the draft making process, allowing the user to generate several drafts tailored to different jobs. Original idea and a few lines of code written by mblystad,it was completed with a great deal of help from chatgtp/copilot. 
+A Norwegian desktop app for drafting job applications from a job listing and a locally selected CV. It saves an editable Word document; it does not submit applications. The GUI uses CustomTkinter and accepts text-based PDF, DOCX, and UTF-8 TXT CVs.
 
----
+## Install and try without an account
 
-## Features
+Use Python 3.12. From the checkout directory:
 
-- **CustomTkinter GUI**: A user-friendly interface for input and interaction.
-- **Web Scraping**: Extracts job descriptions and details from job postings (e.g., Finn.no).
-- **AI-Powered Content Generation**: Uses Google Gemini AI to generate personalized job applications based on job descriptions and user-provided CVs.
-- **File Support**: Reads CVs in `.pdf`, `.docx`, and `.txt` formats.
-- **Image Upload**: Adds profile pictures to job applications.
-- **Output Format**: Generates Word documents (`.docx`) with structured content.
-
----
-
-## Requirements
-
-- Python 3.8+
-- The following Python libraries:
-  - `customtkinter`
-  - `Pillow`
-  - `requests`
-  - `beautifulsoup4`
-  - `python-docx`
-  - `pypdf`
-  - `google-generativeai`
-
-Install dependencies using:
-```bash
-pip install customtkinter pillow requests beautifulsoup4 python-docx pypdf google-generativeai
+```powershell
+# Windows PowerShell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe generator.py --demo demo.docx
 ```
 
-## How to Use
-Set Up Google Generative AI API:
+```sh
+# macOS / Linux
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python generator.py --demo demo.docx
+```
 
-Add your Google Generative AI API key to the API_KEY variable in the script. This must be setup in your own Google AI studio account, it is free as of 05.01.2025 (subject to change).
+Open `demo.docx` to see a sample using fictional data. This command exercises Word export without a display, API key, job site, or AI request. The sample text is fixed, not generated.
 
-**Follow the GUI Steps:**
+## Generate an AI-assisted draft in the desktop app
 
-Enter the job posting URL.
-Select your CV file.
-Optionally upload an image for the application.
-Fill in your personal details.
-Choose a tone for the application (Standard, Formal, Informal).
-Click "Generer søknad" to create and save your application.
+The desktop app also needs Tcl/Tk and a graphical session. To check Tcl/Tk, run `python -m tkinter` with the same interpreter. If it is missing on Debian/Ubuntu, install the matching Tk package for your Python (typically `python3-tk` for the distribution interpreter).
 
-**Example Workflow**
-Enter the URL of a job posting from Finn.no.
-Select your CV file in .pdf, .docx, or .txt format.
-Upload a profile picture (optional).
-Provide your name, address, phone number, and email.
-Select a tone (e.g., Formal) for the application.
-Generate and save the application as a Word document.
-Screenshots
+Set `GEMINI_API_KEY` in your shell to a key from [Google AI Studio](https://aistudio.google.com/apikey). Keep it out of source code and Git. Set the optional `GEMINI_MODEL` in the same shell if your account uses a different [Gemini model](https://aistudio.google.com/docs/models); the default is `gemini-3.8-flash`. Internet access and Gemini API availability and quota are required for generation.
 
-**Known Issues**
-Ensure the job posting URL is valid and accessible.
-AI-generated content depends on the quality of the job description and CV.
+```powershell
+# Windows PowerShell; placeholders, not real keys
+$env:GEMINI_API_KEY = "your-key"
+.\.venv\Scripts\python.exe generator.py
+```
 
-**Future Enhancements**
-Support for additional job posting platforms.
-Enhanced customization of AI-generated text.
-Multi-language support.
+```sh
+# macOS / Linux; placeholders, not real keys
+export GEMINI_API_KEY='your-key'
+.venv/bin/python generator.py
+```
 
-**License**
-This project is licensed under the MIT License.
+1. Enter a job listing URL or paste the full listing, with the title on the first line. The pasted text takes priority and works even when the URL cannot be parsed.
+2. Select a CV, optionally add a photo and contact information, and choose a tone. Scanned PDFs without text need to be converted to readable text separately.
+3. Click **Generer søknad**, review the data-sharing prompt, then save the result as a Word file. Check all facts in the draft before using it.
 
-**Acknowledgments**
-Google Gemini AI
-Finn.no
-Open-source libraries and contributors.
+**What leaves the computer:** Fetching a URL contacts that site. If you confirm the Gemini request, the CV text, entered name, and listing text are sent to Google. The app does not separately send the photo or the address, phone and email fields, but those details may already be in the CV itself. Use the offline demo to try the exporter without sharing data.
+
+Run the no-network tests with `python -m unittest -v` using the virtual environment.
+
+## Credits
+
+Original idea and initial code by mblystad, developed further with ChatGPT/Copilot and open-source libraries. The original project README identifies the license as MIT.
