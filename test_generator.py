@@ -76,6 +76,38 @@ class JobApplicationTests(unittest.TestCase):
         self.assertIn("formell", generator.make_prompt(listing, "Kari har programmert", "Kari", "Formell"))
         self.assertIn("Python", generator.make_prompt(listing, "Syn CV", "Kari", "Uformell"))
 
+    def test_gui_command_saves_with_mocked_provider_only_after_permission(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cv = Path(folder) / "fictional-cv.txt"
+            cv.write_text("Fiktiv erfaring", encoding="utf-8")
+            output = Path(folder) / "draft.docx"
+            values = {
+                "cv_path_entry": str(cv),
+                "navn_entry": "Kari Eksempel",
+                "adresse_entry": "",
+                "tlf_entry": "",
+                "epost_entry": "",
+                "tone_choice": "Formell",
+                "uploaded_image_path": "",
+            }
+            fields = {name: Mock(**{"get.return_value": value}) for name, value in values.items()}
+            messagebox = Mock()
+            messagebox.askokcancel.side_effect = [False, True]
+            filedialog = Mock(**{"asksaveasfilename.return_value": str(output)})
+            with (
+                patch.multiple(generator, create=True, messagebox=messagebox, filedialog=filedialog, **fields),
+                patch.object(generator, "scrape_job_description", return_value=generator.manual_job_info("Analytiker")),
+                patch.object(generator, "generate_google_ai_text", return_value="Simulert utkast") as model,
+            ):
+                generator.generate_and_save_application()
+                model.assert_not_called()
+                self.assertFalse(output.exists())
+                generator.generate_and_save_application()
+                model.assert_called_once()
+            messagebox.showerror.assert_not_called()
+            contents = "\n".join(p.text for p in Document(output).paragraphs)
+            self.assertIn("Simulert utkast", contents)
+
     def test_utf8_cv_also_loads_with_uppercase_extension(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "Kari.TXT"
